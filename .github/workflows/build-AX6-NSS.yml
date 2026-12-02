@@ -421,6 +421,7 @@ jobs:
           test "$(git -C openwrt rev-parse HEAD)" = "$SOURCE_COMMIT"
           git -C openwrt fetch --depth 1 origin "$SOURCE_BASE_COMMIT"
           .github/scripts/verify-ax6-source-patchset.sh openwrt "$GITHUB_WORKSPACE/.github/ax6-source-patchset.sha256" "$GITHUB_WORKSPACE/.github/ax6-source-patchset.absent" "$SOURCE_PATCHSET_MANIFEST_SHA256" "$SOURCE_BASE_COMMIT"
+          .github/scripts/verify-ax6-source-semantics.sh openwrt "$GITHUB_WORKSPACE/$BUILD_LOCK"
       - name: Validate immutable SSDK40 sanitizer controls (test-only prefix)
         run: |
           set -euo pipefail

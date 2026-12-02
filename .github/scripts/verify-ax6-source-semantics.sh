@@ -170,7 +170,9 @@ fi
 
 # A shallow firmware checkout needs the exact audited driver parent to check
 # the userspace-only successor delta before any package preparation.
-if grep -q '^SOURCE_DRV29_ANCHOR_COMMIT=' "$lock_file"; then
+if [ "$exp_drv" != 29 ]; then
+    echo "OK: DRV29 anchor check skipped (active qca-nss-drv release=$exp_drv; AX6-30)"
+elif grep -q '^SOURCE_DRV29_ANCHOR_COMMIT=' "$lock_file"; then
     script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
     drv29="$script_dir/verify-nss-drv29.py"
     anchor=$(sed -n 's/^SOURCE_DRV29_ANCHOR_COMMIT=//p' "$lock_file")
