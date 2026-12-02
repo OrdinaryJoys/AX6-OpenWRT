@@ -96,7 +96,7 @@ class Contract(unittest.TestCase):
                      '--accepted40-source-root "$GITHUB_WORKSPACE/core-platform40-source"',
                      '--ssdk "$lifecycle_ssdk_source" --cc cc'):
             self.assertIn(item, text)
-        self.assertIn("if: github.ref == 'refs/heads/main' && env.VARIANT_TAG == 'STOCK'", text)
+        self.assertIn("if: success() && env.VARIANT_TAG == 'STOCK'", text)
         self.assertIn('python3 -B tests/test-nss-root-host-gate.py', (ROOT / '.github/workflows/lint.yml').read_text())
 
     def test_early_frozen40_preflight_never_uses_new_firmware_source(self):
