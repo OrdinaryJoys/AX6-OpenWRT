@@ -2194,7 +2194,10 @@ jobs:
           rm -f build/sbin/kexec
           make build/sbin/kexec LDFLAGS="-static"
           file build/sbin/kexec
-          readelf -l build/sbin/kexec | grep -q INTERP && { echo "kexec still dynamic" >&2; exit 1; } || true
+          if readelf -l build/sbin/kexec | grep -q INTERP; then
+            echo "kexec still dynamic" >&2
+            exit 1
+          fi
           aarch64-linux-gnu-readelf -l build/sbin/kexec | head -30
           aarch64-linux-gnu-strip build/sbin/kexec
           cp build/sbin/kexec /tmp/kexec-aarch64
