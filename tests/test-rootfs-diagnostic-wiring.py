@@ -67,7 +67,7 @@ dtb_index, dtb = unique_step('Preserve compiled stock DTB before rootfs gates')
 compile_index, _ = unique_step('Compile firmware')
 upload_index, _ = unique_step('Preserve compile attempts even after failure')
 rootfs_index, _ = unique_step('Validate final rootfs contents')
-assert kernel['if'] == 'success()'
+assert kernel['if'] == "success() && env.AX6_DIAGNOSTIC == 'true'"
 assert '--output-dir build-evidence/kernel-evidence' in kernel['run']
 assert '--require-generated' in kernel['run']
 assert '--kernel-config build-evidence/kernel-evidence/kernel.config' in kernel['run']
