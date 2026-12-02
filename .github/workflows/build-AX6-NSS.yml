@@ -583,6 +583,19 @@ jobs:
             exit 1
           fi
           if [ "${AX6_DIAGNOSTIC:-false}" = "true" ]; then
+            while IFS= read -r line; do
+              case "$line" in
+                ''|\#*) continue ;;
+              esac
+              key=${line%%=*}
+              if grep -qx "# ${key} is not set" .config; then
+                sed -i "s|^# ${key} is not set$|${line}|" .config
+              elif grep -qx "${key}=.*" .config; then
+                sed -i "s|^${key}=.*$|${line}|" .config
+              else
+                echo "$line" >> .config
+              fi
+            done < ../AX6-IPQ/diagnostic-kernel.config
             python3 ../.github/scripts/verify-ax6-diagnostic-config.py \
               --top-config .config --kernel-options config/Config-kernel.in
           fi

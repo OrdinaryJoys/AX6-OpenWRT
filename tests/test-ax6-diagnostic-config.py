@@ -42,7 +42,7 @@ def generated_gate(steps):
     if len(matches) != 1:
         raise AssertionError('expected one generated gate')
     index, step = matches[0]
-    if step.get('if') != 'success()':
+    if step.get('if') != "success() && env.AX6_DIAGNOSTIC == 'true'":
         raise AssertionError('generated gate must cover STOCK and EXPAND')
     run = step['run']
     for argument in ('--top-config openwrt/.config',
@@ -67,12 +67,17 @@ class DiagnosticConfig(unittest.TestCase):
         self.assertEqual(MODULE.REQUESTED, REQUESTED)
         self.assertEqual(MODULE.GENERATED, GENERATED)
 
-    def test_actual_stock_and_expand_requests(self):
+    def test_actual_diagnostic_fragment_and_standard_profiles(self):
+        result = MODULE.validate((ROOT / 'AX6-IPQ/diagnostic-kernel.config').read_text())
+        self.assertEqual(result['status'], 'PASS_REQUESTED_CONFIG_ONLY')
+        self.assertFalse(result['generated_config_checked'])
         for name in ('stock', 'expand'):
             with self.subTest(profile=name):
-                result = MODULE.validate((ROOT / f'AX6-IPQ/.config-{name}').read_text())
-                self.assertEqual(result['status'], 'PASS_REQUESTED_CONFIG_ONLY')
-                self.assertFalse(result['generated_config_checked'])
+                text = (ROOT / f'AX6-IPQ/.config-{name}').read_text()
+                for symbol in REQUESTED:
+                    if symbol in ('DEBUG_FS', 'KALLSYMS'):
+                        continue
+                    self.assertIn(f'# CONFIG_KERNEL_{symbol} is not set', text)
 
     def test_complete_generated_config_is_not_runtime_acceptance(self):
         result = MODULE.validate(TOP, KERNEL, OPTIONS)
