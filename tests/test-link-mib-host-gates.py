@@ -191,8 +191,14 @@ def gate_script(workflow):
     build = section(jobs, '  build:')
     steps = section(build, '    steps:')
     header = build[:build.index('    steps:')]
-    require(not any(re.match(r'    (if|continue-on-error|defaults):', line)
-                    for line in header), 'step: conditional or altered build job')
+    # The tools-only dispatch is a reviewed second mode of the same build job.
+    # Allow only that exact condition; `if: false` and any other condition must
+    # still fail this binding.
+    allowed_build_conditions = {'    if: ${{ !inputs.tools_only }}'}
+    require(not any(
+        re.match(r'    (if|continue-on-error|defaults):', line)
+        and line not in allowed_build_conditions
+        for line in header), 'step: conditional or altered build job')
     require(not any(re.match(r'defaults:', line) for line in lines),
             'step: unsupported inherited run defaults')
     starts = [i for i, line in enumerate(steps) if line.startswith('      - ')]
@@ -727,8 +733,12 @@ for name, array in ARRAYS.items():
 for label, old, new in (
         ('wifi_old_discovery_root', 'find build_dir -type f ' + chr(92), 'find old-prepared -type f ' + chr(92)),
         ('ssdk_old_discovery_root', "find build_dir -type f -path '*/qca-ssdk-", "find baseline -type f -path '*/qca-ssdk-"),
-        ('dp_old_discovery_root', "find build_dir -type d -name 'qca-nss-dp-*'", "find old-prepared -type d -name 'qca-nss-dp-*'"),
-        ('drv_old_discovery_root', "find build_dir -type d -name 'qca-nss-drv-*'", "find old-prepared -type d -name 'qca-nss-drv-*'"),
+        ('dp_old_discovery_root',
+         "nss_dp_dirs < <(\n            find build_dir -type d -name 'qca-nss-dp-*'",
+         "nss_dp_dirs < <(\n            find old-prepared -type d -name 'qca-nss-dp-*'"),
+        ('drv_old_discovery_root',
+         "nss_drv_dirs < <(\n            find build_dir -type d -name 'qca-nss-drv-*'",
+         "nss_drv_dirs < <(\n            find old-prepared -type d -name 'qca-nss-drv-*'"),
         ('wifi_missing_unique_guard', '"${#ath11k_core_files[@]}" -ne 1', '"${#ath11k_core_files[@]}" -eq 0'),
         ('ssdk_ambiguous_selection', 'test "${#ssdk_mib_files[@]}" -eq 1', 'test "${#ssdk_mib_files[@]}" -gt 0'),
         ('dp_missing_unique_guard', '"${#nss_dp_dirs[@]}" -ne 1', '"${#nss_dp_dirs[@]}" -eq 0'),
