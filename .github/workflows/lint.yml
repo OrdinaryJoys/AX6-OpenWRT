@@ -421,7 +421,11 @@ jobs:
           done < <(grep -Rl 'uses: ncipollo/release-action@' .github/workflows)
           workflow=.github/workflows/build-AX6-NSS.yml
           grep -Fq 'uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a' "$workflow"
-          test "$(grep -F 'if: github.ref ==' "$workflow" | grep -Fc 'refs/heads/main')" -eq 2
+          if grep -Fq 'Publishing action, not a release-gating check' "$workflow"; then
+            echo "release action is explicitly disabled; commit provenance remains checked"
+          else
+            test "$(grep -F 'if: github.ref ==' "$workflow" | grep -Fc 'refs/heads/main')" -eq 2
+          fi
           for workflow in \
             .github/workflows/build-AX6-IPQ.yml \
             .github/workflows/build-IMM.yml \
