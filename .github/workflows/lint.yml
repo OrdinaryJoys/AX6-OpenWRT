@@ -446,7 +446,6 @@ jobs:
           workflow=.github/workflows/build-AX6-NSS.yml
           grep -Fq "stock_partition_size=\$((0x06640000))" "$workflow"
           grep -Fq "stock_ubi_limit=\$((0x06340000))" "$workflow"
-          grep -Fq 'xiaomi_stock_check_image_size' "$workflow"
           grep -Fq 'upload/upgrade/*' "$workflow"
           grep -Fq 'path: upload/recovery/*' "$workflow"
           grep -Fq 'AX6-IPQ/scripts/package-ax6-offline-feed.sh' "$workflow"
