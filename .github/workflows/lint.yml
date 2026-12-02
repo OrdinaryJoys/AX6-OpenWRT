@@ -11,7 +11,7 @@ on:
         required: false
         default: false
   push:
-    branches: [main, master]
+    branches: [main, master, 'test/**']
   pull_request:
 
 permissions:
