@@ -160,7 +160,7 @@ class Gate(unittest.TestCase):
         self.assertIn('--baseline-source-root "$GITHUB_WORKSPACE/core-accepted-source"', workflow)
         self.assertIn('path: core-accepted-source\n          persist-credentials: false', workflow)
         self.assertIn('git -C openwrt fetch --depth 1 origin "$SOURCE_COMMIT"', workflow)
-        self.assertLess(workflow.index('make target/linux/prepare V=s'), workflow.index('Validate reviewed MDIO'))
+        self.assertLess(workflow.index('make target/linux/prepare V=s'), workflow.index('      - name: Validate reviewed MDIO lifecycle source and host regressions'))
         code = (ROOT / '.github/scripts/verify-ssdk-retirement-admission.py').read_text()
         self.assertLess(code.index("base.export_inputs(output, exports)"), code.index("'actual full SSDK39 code'"))
         self.assertIn("'full frozen38 prefix'", code)
