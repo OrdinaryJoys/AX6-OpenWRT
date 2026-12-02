@@ -64,7 +64,7 @@ class Tests(unittest.TestCase):
         self.assertIn('--accepted40-source-root "$GITHUB_WORKSPACE/core-platform40-source"', workflow)
         self.assertIn('--ssdk "$lifecycle_ssdk_source" --cc cc', workflow)
         self.assertIn('verify-ssdk-platform-resource.py', workflow)
-        self.assertLess(workflow.index('make target/linux/prepare V=s'), workflow.index('Validate reviewed MDIO'))
+        self.assertLess(workflow.index('make target/linux/prepare V=s'), workflow.index('      - name: Validate reviewed MDIO lifecycle source and host regressions'))
         text = Path(M.__file__).read_text()
         self.assertLess(text.index('base.export_inputs(out,'), text.index("'full actual SSDK40 source'"))
         self.assertIn("'actual unchanged39/38 parent'", text)
