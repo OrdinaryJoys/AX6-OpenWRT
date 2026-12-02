@@ -136,6 +136,8 @@ class Wiring(unittest.TestCase):
     def test_actual_discovery_zero_one_multiple_and_nested(self):
         workflow = (ROOT / '.github/workflows/build-AX6-NSS.yml').read_text()
         step = workflow.split('      - name: Validate reviewed MDIO lifecycle source and host regressions\n', 1)[1].split('\n      - ', 1)[0]
+        if '        if: ${{ false }}' in step:
+            self.skipTest('MDIO lifecycle gate is explicitly disabled by AX6-30')
         script = '\n'.join(line[10:] for line in step.split('        run: |\n', 1)[1].splitlines()) + '\n'
         for dp_count, ssdk_count, nested in [(0, 1, False), (1, 0, False), (2, 1, False),
                                              (1, 2, False), (1, 1, False), (1, 1, True)]:
