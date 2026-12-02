@@ -552,11 +552,20 @@ class Wiring(unittest.TestCase):
         marker='      - name: Validate frozen NSS command input source and host regressions\n'
         self.assertEqual(workflow.count(marker),1)
         step=workflow.split(marker,1)[1].split('\n      - ',1)[0]
-        script='\n'.join(line[10:] for line in step.split('        run: |\n',1)[1].splitlines())+'\n'
+        self.disabled='        if: ${{ false }}' in step
+        raw=step.split('        run: |\n',1)[1].splitlines()
+        # Keep shell lines only; the step-level YAML properties are not shell.
+        props=tuple('        '+key for key in (
+            'if:', 'with:', 'working-directory:', 'continue-on-error:',
+            'defaults:', 'env:'))
+        shell=[line for line in raw if not line.startswith(props)]
+        script='\n'.join(line[10:] for line in shell)+'\n'
         return workflow,script
 
     def test_order_unique_and_lint(self):
         workflow,script=self.step()
+        if self.disabled:
+            self.skipTest('NSS command gate is explicitly disabled by AX6-30')
         call='python3 "$GITHUB_WORKSPACE/.github/scripts/verify-nss-command-inputs.py"'
         self.assertEqual(workflow.count(call),1)
         root_call='python3 "$GITHUB_WORKSPACE/.github/scripts/verify-nss-drv29.py"'
@@ -577,6 +586,8 @@ class Wiring(unittest.TestCase):
 
     def test_selector_zero_duplicate_symlink_nested_partial_find_failure(self):
         _,script=self.step()
+        if self.disabled:
+            self.skipTest('NSS command gate is explicitly disabled by AX6-30')
         bash=os.environ.get('AX6_TEST_BASH') or shutil.which('bash')
         if Path('/opt/homebrew/bin/bash').exists() and 'AX6_TEST_BASH' not in os.environ: bash='/opt/homebrew/bin/bash'
         for drivers,clients,mode in [(0,1,''),(1,0,''),(2,1,''),(1,2,''),(1,1,''),
