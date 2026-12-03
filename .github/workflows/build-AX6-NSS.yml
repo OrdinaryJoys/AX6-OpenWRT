@@ -1247,6 +1247,18 @@ jobs:
           echo "$(nproc) thread compile"
           bash ../.github/scripts/compile-ax6-with-evidence.sh "$(nproc)" ../build-evidence --once
 
+      - name: Preserve kernel vmlinux link command (A53 erratum evidence)
+        if: success()
+        run: |
+          set -eo pipefail
+          mapfile -d '' link_commands < <(
+            find openwrt/build_dir -type f               -path '*linux-qualcommax_ipq807x*'               \( -name '.vmlinux.cmd' -o -name 'vmlinux.cmd' \) -print0
+          )
+          test "${#link_commands[@]}" -eq 1
+          mkdir -p build-evidence/kernel-evidence
+          cp "${link_commands[0]}" build-evidence/kernel-evidence/vmlinux.cmd
+          grep -Fq -- '--fix-cortex-a53-843419' build-evidence/kernel-evidence/vmlinux.cmd
+
       - name: Preserve and validate generated diagnostic kernel configuration
         if: success() && env.AX6_DIAGNOSTIC == 'true'
         run: |
