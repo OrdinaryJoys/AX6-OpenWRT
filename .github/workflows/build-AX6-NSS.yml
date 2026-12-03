@@ -1253,7 +1253,7 @@ jobs:
           set -eo pipefail
           mapfile -d '' link_commands < <(
             find openwrt/build_dir -type f \
-              \( -name '.vmlinux.cmd' -o -name 'vmlinux.cmd' \) -print0
+              \( -name '*vmlinux*.cmd' \) -print0
           )
           echo "vmlinux command files found: ${#link_commands[@]}"
           selected=
