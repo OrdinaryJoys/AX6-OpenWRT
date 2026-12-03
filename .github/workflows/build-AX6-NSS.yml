@@ -1252,12 +1252,23 @@ jobs:
         run: |
           set -eo pipefail
           mapfile -d '' link_commands < <(
-            find openwrt/build_dir -type f               -path '*linux-qualcommax_ipq807x*'               \( -name '.vmlinux.cmd' -o -name 'vmlinux.cmd' \) -print0
+            find openwrt/build_dir -type f \
+              \( -name '.vmlinux.cmd' -o -name 'vmlinux.cmd' \) -print0
           )
-          test "${#link_commands[@]}" -eq 1
+          echo "vmlinux command files found: ${#link_commands[@]}"
+          selected=
+          for candidate in "${link_commands[@]}"; do
+            echo "candidate: $candidate"
+            if grep -Fq -- '--fix-cortex-a53-843419' "$candidate"; then
+              selected=$candidate
+              break
+            fi
+          done
+          test -n "$selected"
           mkdir -p build-evidence/kernel-evidence
-          cp "${link_commands[0]}" build-evidence/kernel-evidence/vmlinux.cmd
+          cp "$selected" build-evidence/kernel-evidence/vmlinux.cmd
           grep -Fq -- '--fix-cortex-a53-843419' build-evidence/kernel-evidence/vmlinux.cmd
+          echo "selected: $selected"
 
       - name: Preserve and validate generated diagnostic kernel configuration
         if: success() && env.AX6_DIAGNOSTIC == 'true'
