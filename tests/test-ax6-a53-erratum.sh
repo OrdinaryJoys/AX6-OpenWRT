@@ -16,6 +16,10 @@ grep -qx 'CONFIG_HZ=100' "$config" || {
     echo "FAIL: B66 HZ decision is CONFIG_HZ=100" >&2
     exit 1
 }
+grep -qx 'CONFIG_ARM64_LD_HAS_FIX_ERRATUM_843419=y' "$config" || {
+    echo "FAIL: CONFIG_ARM64_LD_HAS_FIX_ERRATUM_843419 is not enabled" >&2
+    exit 1
+}
 
 if [ -n "$vmlinux_cmd" ]; then
     [ -r "$vmlinux_cmd" ] || { echo "missing vmlinux command file: $vmlinux_cmd" >&2; exit 2; }
