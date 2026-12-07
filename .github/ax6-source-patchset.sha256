@@ -17,7 +17,7 @@ dad4b748dadec8b8cbc250f3cd77430aff67a96b5a498ea840428ce285527876  docs/AX6_RPCD_
 665213c1a1bee1fbe8325731f234eddef871a2171dc38fd551cee00b859786a4  package/base-files/files/etc/init.d/ax6-led-schedule
 cd2f7ae9d7c0cc5f5ec8cbc1797dd3f0914651e2882e9949645727c594d4bf05  package/base-files/files/etc/rc.local
 e2a377864db349cafa06b032d2dd5315ca2e81900532dc323d2fe0a34a2068c7  package/base-files/files/etc/uci-defaults/99-ax6-led-schedule
-6115c953b0e80ca249a013e0e67576748b751b19c3f20f15bc179e8a0c001b1d  package/base-files/files/etc/uci-defaults/999_ax6-w0-defaults
+ca682ebf740976a1dd4062e66eb85676d0b96bb07d613fbc9c1154d96efe93f6  package/base-files/files/etc/uci-defaults/999_ax6-w0-defaults
 5e17f9becabaf2543d3b6e92b10aa3f6004b8e48ab366e50df6aafa8f9db41e7  package/base-files/files/lib/upgrade/nand.sh
 ec71d53b22f19e04b1bac72e40425cf217a61e12a072888d2ec299493861bdcc  package/base-files/files/usr/sbin/ax6-led-schedule
 b8caa7907f2fea11acfafb216968af014f06a5a98dc6e2f1c2bfdf45b9e5b74a  package/base-files/files/usr/share/doc/ax6-led-schedule/README
